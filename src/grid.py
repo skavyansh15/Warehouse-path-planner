@@ -15,8 +15,8 @@ def load_files(filepath):
     cols = len(lines[0])
     #intializing a map , a start point and end point tuple
     grid = np.zeros((rows,cols), dtype=int)
-    start = ()
-    goal = ()
+    start = None
+    goal = None
     #changing the exact values for walls and start, end points.
     for r in range (0,rows):
         for c in range (0,cols):
@@ -26,13 +26,37 @@ def load_files(filepath):
                 start = (r,c)
             elif lines[r][c]=="G":
                 goal = (r,c)
-    if len(start)==0:
+    if start is None:
         raise ValueError("Start point not found. Please check the map.")
-    if len(goal)==0:
+    if goal is None:
         raise ValueError("End point not found. Please check the map.")
     return grid, start, goal
 
-if __name__ == "__main__":
-    print(load_files("maps/tiny_test.txt"))
+# this function checks if the value is in the boundary of the map or not. Cell is a tuple.
+def in_bounds(grid,cell):
+    r,c = cell
+    rows, cols = grid.shape
+    return 0<= r < rows and 0 <= c < cols
+#Checks whether the given cell is free to move or there is any wall/obstacle.
+def is_free(grid,cell):
+    r,c = cell
+    return grid[r,c]==0
+#Checks whether the adjacent cells are valid, if yes, then add the coordinate to the list.
+def get_neighbours(grid,start):
+    r,c = start
+    dr = [1,-1,0,0]        
+    dc = [0,0,1,-1]
+    neighbour = []
+    for i  in range(0,4):
+        rr = r+dr[i]
+        cc = c+dc[i]
+        cell = (rr,cc)
+        if in_bounds(grid, cell) and is_free(grid,cell):
+            neighbour.append(cell)
+    return neighbour
 
-# def in_bounds(grid, cell):
+if __name__ == "__main__":
+    grid, start, goal = load_files("maps/tiny_test.txt")
+    print("Grid:\n", grid)
+    print("Start:", start, "| Goal:", goal)
+    print("Neighbors of start:", get_neighbours(grid, start))
